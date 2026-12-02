@@ -1,20 +1,40 @@
 #!/usr/bin/env bash
 
-set -x
-mvn jar:jar install:install help:evaluate -Dexpression=project.name
-set +x
+set -euo pipefail
 
-NAME=`mvn -q -DforceStdout help:evaluate -Dexpression=project.name`
-VERSION=`mvn -q -DforceStdout help:evaluate -Dexpression=project.version`
-JAR="target/${NAME}-${VERSION}.jar"
+SALIDA=$(java -cp target/classes App7 <<'EOF'
+386
+130 186
+650 699
+99 132
+150 272
+128 291
+302 331
+95 199
+945 1890
+368 788
+961 1601
 
-# Uso: prueba <x> <dof> <p_esperado>
-prueba() {
-    SALIDA=$(java -jar "$JAR" "$1" "$2")
-    x=$(echo "$SALIDA" | grep -Eo '[0-9]+\.[0-9]+' | tail -1)
-    echo "p=$1 dof=$2 xo=$3 Actual=$x"
-}
+EOF
+)
 
-prueba 0.20   6  0.055338
-prueba 0.45  15 1.75305
-prueba 0.495  4 4.60409
+printf '%s\n' "$SALIDA"
+
+for esperado in \
+    'r(x,y) = 0.954496574' \
+    'r2 = 0.911063710' \
+    'tail area = 1.77517E-05' \
+    'beta0 = -22.552532752' \
+    'beta1 = 1.727932426' \
+    'yk = 644.429383764' \
+    'Range = 230.001719702' \
+    'UPI(70%) = 874.431103466' \
+    'LPI(70%) = 414.427664062'
+do
+    if ! grep -Fq -- "$esperado" <<<"$SALIDA"; then
+        printf 'Validación de 7a fallida: no se encontró "%s".\n' "$esperado" >&2
+        exit 1
+    fi
+done
+
+printf 'Validación de la actividad 7a completada.\n'
