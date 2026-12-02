@@ -1,9 +1,17 @@
 public class SimpsonIntegration {
+    private static final double DEFAULT_TOLERANCE = 0.00001;
+
     private final GammaFunction gammaFunction;
+    private final double tolerance;
     private int lastSegments;
 
     public SimpsonIntegration() { this(new GammaFunction()); }
-    public SimpsonIntegration(GammaFunction gammaFunction) { this.gammaFunction = gammaFunction; }
+    public SimpsonIntegration(GammaFunction gammaFunction) { this(gammaFunction, DEFAULT_TOLERANCE); }
+    public SimpsonIntegration(GammaFunction gammaFunction, double tolerance) {
+        if (!(tolerance > 0)) throw new IllegalArgumentException("La tolerancia debe ser positiva.");
+        this.gammaFunction = gammaFunction;
+        this.tolerance = tolerance;
+    }
 
     public double integrate(double initialValue, double finalValue, int degreesOfFreedom) {
         if (!Double.isFinite(initialValue) || !Double.isFinite(finalValue)) throw new IllegalArgumentException("Los límites deben ser finitos.");
@@ -14,7 +22,7 @@ public class SimpsonIntegration {
         while (true) {
             segments *= 2;
             double current = simpson(initialValue, finalValue, degreesOfFreedom, segments);
-            if (Math.abs(current - previous) < 0.00001) { lastSegments = segments; return current; }
+            if (Math.abs(current - previous) < tolerance) { lastSegments = segments; return current; }
             previous = current;
         }
     }
